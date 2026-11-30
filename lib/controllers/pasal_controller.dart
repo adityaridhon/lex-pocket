@@ -7,7 +7,7 @@ class PasalController {
   static const String _token =
       'pasal_mcp_78a31e45f848_69a973fecbe13044afff04857097bb63ba13fcb53c0cd319';
 
-  Future fetchLaws({
+  Future<List<PasalModel>> fetchLaws({
     int limit = 15,
     int offset = 0,
     String type = '',
@@ -43,7 +43,30 @@ class PasalController {
     }
   }
 
-  Future searchLaws({
+  // /laws tanpa filter hanya berisi perbup terbaru, jadi "Semua" digabung
+  // dari beberapa jenis sekaligus.
+  Future<List<PasalModel>> fetchLawsSemua({
+    required List<String> jenis,
+    int limit = 15,
+  }) async {
+    if (jenis.isEmpty) return fetchLaws(limit: limit);
+
+    final int perJenis = (limit / jenis.length).ceil();
+    final List<List<PasalModel>> hasil = await Future.wait([
+      for (final type in jenis) fetchLaws(limit: perJenis, type: type),
+    ]);
+
+    // Ambil bergiliran supaya daftar tidak menumpuk satu jenis di atas.
+    final List<PasalModel> gabungan = [];
+    for (int i = 0; i < perJenis; i++) {
+      for (final daftar in hasil) {
+        if (i < daftar.length) gabungan.add(daftar[i]);
+      }
+    }
+    return gabungan.take(limit).toList();
+  }
+
+  Future<List<PasalModel>> searchLaws({
     required String query,
     int limit = 15,
     int offset = 0,

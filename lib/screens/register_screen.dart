@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../controllers/auth_controller.dart';
+import '../../helpers/form_auth.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -13,333 +14,224 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _namaController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _konfirmasiController = TextEditingController();
 
-  bool _isPasswordObscure = true;
-  bool _isConfirmObscure = true;
-  bool _isLoading = false;
+  bool _passwordTersembunyi = true;
+  bool _konfirmasiTersembunyi = true;
+  bool _sedangDaftar = false;
 
   Future<void> _handleRegister() async {
-    if (_namaController.text.isEmpty ||
-        _emailController.text.isEmpty ||
-        _passwordController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Semua field wajib diisi')),
-      );
+    final String nama = _namaController.text.trim();
+    final String email = _emailController.text.trim();
+    final String password = _passwordController.text;
+    final String konfirmasi = _konfirmasiController.text;
+
+    if (nama.isEmpty || email.isEmpty || password.isEmpty || konfirmasi.isEmpty) {
+      _tampilkanPesan('Semua field wajib diisi');
+      return;
+    }
+    if (!polaEmail.hasMatch(email)) {
+      _tampilkanPesan('Format email tidak valid');
+      return;
+    }
+    if (password.length < 6) {
+      _tampilkanPesan('Password minimal 6 karakter');
+      return;
+    }
+    if (password != konfirmasi) {
+      _tampilkanPesan('Konfirmasi password tidak cocok');
       return;
     }
 
-    if (_passwordController.text != _confirmPasswordController.text) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Konfirmasi password tidak cocok')),
-      );
-      return;
-    }
-
-    setState(() => _isLoading = true);
+    setState(() => _sedangDaftar = true);
 
     try {
-      final success = await _authController.register(
-        nama: _namaController.text,
-        email: _emailController.text,
-        password: _passwordController.text,
+      final bool berhasil = await _authController.register(
+        nama: nama,
+        email: email,
+        password: password,
       );
 
-      if (success && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Registrasi berhasil! Silakan login.')),
-        );
+      if (berhasil && mounted) {
+        _tampilkanPesan('Registrasi berhasil! Silakan login.');
         Navigator.pop(context);
       }
     } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal: ${e.toString()}')),
-        );
-      }
+      if (mounted) _tampilkanPesan('Gagal: ${e.toString()}');
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) setState(() => _sedangDaftar = false);
     }
+  }
+
+  void _tampilkanPesan(String pesan) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(pesan)),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    double landscapeHori =
-        MediaQuery.of(context).padding.left + MediaQuery.of(context).padding.right;
-    double lebarLayar = MediaQuery.of(context).size.width - landscapeHori;
-    double x = 24.0;
-    double lebarTengah = lebarLayar - (2 * x);
-    double lebarDalamField = lebarTengah - 2;
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Container(
-            margin: EdgeInsets.only(left: x, right: x, top: 20, bottom: 40),
+            margin: const EdgeInsets.fromLTRB(24, 24, 24, 40),
             child: Column(
               children: [
-                // Tombol Kembali (Back)
-                Container(
-                  margin: const EdgeInsets.only(bottom: 30),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.pop(context);
-                        },
-                        child: Container(
-                          width: 24,
-                          child: const Icon(Icons.arrow_back, color: Colors.black54),
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        child: const Icon(
+                          Icons.arrow_back,
+                          color: Colors.black87,
+                          size: 24,
                         ),
                       ),
-                    ],
+                    ),
+                  ],
+                ),
+                Container(
+                  margin: const EdgeInsets.only(top: 8, bottom: 20),
+                  child: Image.asset(
+                    'assets/logo-transparent.png',
+                    width: 72,
+                    height: 72,
+                    color: const Color(0xFF006199),
                   ),
                 ),
-
-                // Title
                 Container(
-                  margin: const EdgeInsets.only(bottom: 40),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: lebarTengah,
-                        child: const Text(
-                          'Lex Pocket',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 32,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF006199),
-                          ),
-                        ),
-                      ),
-                    ],
+                  margin: const EdgeInsets.only(bottom: 6),
+                  child: const Text(
+                    'Buat Akun Baru',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.black,
+                    ),
                   ),
                 ),
-
-                // Subtitle
-                Container(
-                  margin: const EdgeInsets.only(bottom: 24),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: lebarTengah,
-                        child: const Text(
-                          'Create your Account',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Field Nama Lengkap
-                Container(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  width: lebarTengah,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade300, width: 1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(width: 16),
-                      Container(
-                        width: lebarDalamField - 32,
-                        child: TextField(
-                          controller: _namaController,
-                          decoration: const InputDecoration(
-                            hintText: 'Nama Lengkap',
-                            hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
-                            border: InputBorder.none,
-                          ),
-                        ),
-                      ),
-                      Container(width: 16),
-                    ],
-                  ),
-                ),
-
-                // Field Email
-                Container(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  width: lebarTengah,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade300, width: 1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(width: 16),
-                      Container(
-                        width: lebarDalamField - 32,
-                        child: TextField(
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: const InputDecoration(
-                            hintText: 'Email',
-                            hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
-                            border: InputBorder.none,
-                          ),
-                        ),
-                      ),
-                      Container(width: 16),
-                    ],
-                  ),
-                ),
-
-                // Field Password
-                Container(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  width: lebarTengah,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade300, width: 1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(width: 16),
-                      Container(
-                        width: lebarDalamField - 64,
-                        child: TextField(
-                          controller: _passwordController,
-                          obscureText: _isPasswordObscure,
-                          decoration: const InputDecoration(
-                            hintText: 'Password',
-                            hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
-                            border: InputBorder.none,
-                          ),
-                        ),
-                      ),
-                      Container(width: 8),
-                      GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _isPasswordObscure = !_isPasswordObscure;
-                          });
-                        },
-                        child: Container(
-                          width: 24,
-                          child: Icon(
-                            _isPasswordObscure ? Icons.visibility_off : Icons.visibility,
-                            color: Colors.grey,
-                            size: 20,
-                          ),
-                        ),
-                      ),
-                      Container(width: 16),
-                    ],
-                  ),
-                ),
-
-                // Field Confirm Password
                 Container(
                   margin: const EdgeInsets.only(bottom: 32),
-                  width: lebarTengah,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade300, width: 1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(width: 16),
-                      Container(
-                        width: lebarDalamField - 64,
-                        child: TextField(
-                          controller: _confirmPasswordController,
-                          obscureText: _isConfirmObscure,
-                          decoration: const InputDecoration(
-                            hintText: 'Confirm Password',
-                            hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
-                            border: InputBorder.none,
-                          ),
-                        ),
-                      ),
-                      Container(width: 8),
-                      GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _isConfirmObscure = !_isConfirmObscure;
-                          });
-                        },
-                        child: Container(
-                          width: 24,
-                          child: Icon(
-                            _isConfirmObscure ? Icons.visibility_off : Icons.visibility,
-                            color: Colors.grey,
-                            size: 20,
-                          ),
-                        ),
-                      ),
-                      Container(width: 16),
-                    ],
+                  child: const Text(
+                    'Daftar untuk menggunakan LexPocket.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 14, color: Colors.grey),
                   ),
                 ),
-
-                // Tombol Sign Up
+                Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  width: double.infinity,
+                  child: TextField(
+                    controller: _namaController,
+                    textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.next,
+                    decoration: dekorasiInputAuth('Nama Lengkap'),
+                  ),
+                ),
+                Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  width: double.infinity,
+                  child: TextField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    autocorrect: false,
+                    decoration: dekorasiInputAuth('Email'),
+                  ),
+                ),
+                Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  width: double.infinity,
+                  child: TextField(
+                    controller: _passwordController,
+                    obscureText: _passwordTersembunyi,
+                    textInputAction: TextInputAction.next,
+                    decoration: dekorasiInputAuth(
+                      'Password',
+                      ikon: tombolPassword(
+                        tersembunyi: _passwordTersembunyi,
+                        onTap: () => setState(() {
+                          _passwordTersembunyi = !_passwordTersembunyi;
+                        }),
+                      ),
+                    ),
+                  ),
+                ),
+                Container(
+                  margin: const EdgeInsets.only(bottom: 32),
+                  width: double.infinity,
+                  child: TextField(
+                    controller: _konfirmasiController,
+                    obscureText: _konfirmasiTersembunyi,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _handleRegister(),
+                    decoration: dekorasiInputAuth(
+                      'Konfirmasi Password',
+                      ikon: tombolPassword(
+                        tersembunyi: _konfirmasiTersembunyi,
+                        onTap: () => setState(() {
+                          _konfirmasiTersembunyi = !_konfirmasiTersembunyi;
+                        }),
+                      ),
+                    ),
+                  ),
+                ),
                 GestureDetector(
-                  onTap: _isLoading ? null : _handleRegister,
+                  onTap: _sedangDaftar ? null : _handleRegister,
                   child: Container(
-                    width: lebarTengah,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
                     decoration: BoxDecoration(
                       color: const Color(0xFF006199),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(30),
                     ),
                     child: Center(
-                      child: _isLoading
-                          ? const CircularProgressIndicator(color: Colors.white)
+                      child: _sedangDaftar
+                          ? Container(
+                              width: 20,
+                              height: 20,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
                           : const Text(
-                        'Sign up',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                              'Daftar',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                     ),
                   ),
                 ),
-
-                // Link Kembali ke Sign In
                 Container(
-                  margin: const EdgeInsets.only(top: 40, bottom: 40),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: lebarTengah,
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.pop(context);
-                          },
-                          child: RichText(
-                            textAlign: TextAlign.center,
-                            text: const TextSpan(
-                              text: "Already have an account? ",
-                              style: TextStyle(color: Colors.grey, fontSize: 13),
-                              children: [
-                                TextSpan(
-                                  text: 'Sign in',
-                                  style: TextStyle(
-                                    color: Color(0xFF006199),
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
+                  margin: const EdgeInsets.only(top: 40),
+                  width: double.infinity,
+                  child: GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Text.rich(
+                      const TextSpan(
+                        text: 'Sudah punya akun? ',
+                        style: TextStyle(color: Colors.grey, fontSize: 13),
+                        children: [
+                          TextSpan(
+                            text: 'Login',
+                            style: TextStyle(
+                              color: Color(0xFF006199),
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
               ],

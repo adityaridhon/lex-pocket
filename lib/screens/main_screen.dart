@@ -13,12 +13,6 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
 
-  final List<Widget> _pages = const [
-    PasalScreen(),
-    FavoritScreen(),
-    ProfileScreen(),
-  ];
-
   void _onTabSelected(int index) {
     setState(() {
       _selectedIndex = index;
@@ -31,14 +25,18 @@ class _MainScreenState extends State<MainScreen> {
 
       body: IndexedStack(
         index: _selectedIndex,
-        children: _pages,
+        children: [
+          PasalScreen(onBukaFavorit: () => _onTabSelected(1)),
+          const FavoritScreen(),
+          const ProfileScreen(),
+        ],
       ),
 
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _onTabSelected,
         backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFF006199).withOpacity(0.2),
+        indicatorColor: const Color(0xFF006199).withValues(alpha: 0.2),
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.menu_book_outlined),

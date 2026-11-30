@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../controllers/auth_controller.dart';
 import '../../helpers/auth_session.dart';
 
@@ -10,6 +11,9 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  static const String _urlPrivasi =
+      'https://adityaridhon.github.io/lexpocket-privacy/';
+
   final AuthController _authController = AuthController();
   bool _isLoading = false;
 
@@ -27,9 +31,85 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  void _handleLogout() {
+  Future<void> _handleLogout() async {
+    final bool? keluar = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Keluar Akun?'),
+          content: const Text(
+            'Anda akan keluar dari akun LexPocket. Favorit dan catatan tetap '
+            'tersimpan dan bisa diakses saat login kembali.',
+            style: TextStyle(fontSize: 14, height: 1.5),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+              child: const Text(
+                'Keluar',
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (keluar != true || !mounted) return;
+
     _authController.logout();
     Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+  }
+
+  Future<void> _konfirmasiBukaKebijakan() async {
+    final bool? buka = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Buka Kebijakan Privasi?'),
+          content: Text(
+            'Anda akan membuka browser menuju:\n\n$_urlPrivasi',
+            style: const TextStyle(fontSize: 14, height: 1.5),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF006199),
+              ),
+              child: const Text(
+                'Buka',
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (buka != true || !mounted) return;
+
+    final bool berhasil = await launchUrl(
+      Uri.parse(_urlPrivasi),
+      mode: LaunchMode.externalApplication,
+    );
+
+    if (!berhasil && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tidak dapat membuka browser untuk tautan ini.'),
+        ),
+      );
+    }
   }
 
   @override
@@ -140,6 +220,74 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
               ),
+
+            // Card Privasi & Data
+            Container(
+              margin: EdgeInsets.only(top: 20, left: x, right: x),
+              width: lebarTengah,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.shield_outlined,
+                        size: 18,
+                        color: Color(0xFF006199),
+                      ),
+                      Container(
+                        margin: const EdgeInsets.only(left: 8),
+                        child: const Text(
+                          'Privasi & Data',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      'LexPocket hanya menyimpan nama, email, kata sandi '
+                      '(terenkripsi), daftar favorit, catatan studi, dan kata '
+                      'kunci pencarian. Data disimpan di Supabase melalui '
+                      'HTTPS dan tidak dijual atau dibagikan. Metadata '
+                      'peraturan diambil dari pasal.id. Favorit dan catatan '
+                      'bisa dihapus kapan saja lewat tab Favorit; permintaan '
+                      'hapus akun dikirim via email ke pengembang.',
+                      style: TextStyle(
+                        color: Colors.grey.shade700,
+                        fontSize: 13,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: _konfirmasiBukaKebijakan,
+                    child: Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(top: 14),
+                      child: const Text(
+                        _urlPrivasi,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF006199),
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
 
             // Tombol Logout
             Container(

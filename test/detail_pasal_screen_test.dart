@@ -85,7 +85,7 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    expect(find.text('Hapus dari Favorit'), findsOneWidget);
+    expect(find.text('Tersimpan di Favorit'), findsOneWidget);
     expect(
       backend.requestLog,
       contains('POST /rest/v1/bookmark_hukum'),
@@ -126,43 +126,26 @@ void main() {
 
     await bukaDetail(tester, backend);
 
-    expect(find.text('Hapus dari Favorit'), findsOneWidget);
+    expect(find.text('Tersimpan di Favorit'), findsOneWidget);
     expect(
       backend.requestLog,
       contains('GET /rest/v1/bookmark_hukum'),
     );
   });
 
-  testWidgets('positif: hapus favorit menghapus data di server',
+  testWidgets('negatif: tombol simpan nonaktif saat sudah favorit',
       (tester) async {
     final backend = FakeBackend(bookmarks: [contohBookmark()]);
 
     await bukaDetail(tester, backend, () async {
-      await tester.tap(find.text('Hapus dari Favorit'));
+      await tester.tap(find.text('Tersimpan di Favorit'));
       await tester.pumpAndSettle();
     });
 
-    expect(find.text('Simpan ke Favorit'), findsOneWidget);
     expect(
       backend.requestLog,
-      contains('DELETE /rest/v1/bookmark_hukum'),
+      isNot(contains('DELETE /rest/v1/bookmark_hukum')),
     );
-    expect(backend.bookmarks, isEmpty);
-    expect(find.text('Pasal dihapus dari daftar favorit'), findsOneWidget);
-  });
-
-  testWidgets('negatif: gagal hapus favorit menampilkan pesan',
-      (tester) async {
-    final backend = FakeBackend(bookmarks: [contohBookmark()])
-      ..failBookmarkWrite = true;
-
-    await bukaDetail(tester, backend, () async {
-      await tester.tap(find.text('Hapus dari Favorit'));
-      await tester.pumpAndSettle();
-    });
-
-    expect(find.textContaining('Gagal menghapus favorit'), findsOneWidget);
-    expect(find.text('Hapus dari Favorit'), findsOneWidget);
     expect(backend.bookmarks.length, 1);
   });
 }

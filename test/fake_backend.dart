@@ -68,10 +68,18 @@ class FakeBackend {
       });
     }
 
-    if (path == '/api/v1/laws' || path == '/api/v1/search') {
+    if (path == '/api/v1/laws') {
       if (failLaws) return http.Response('error', 500);
-      final String key = path == '/api/v1/laws' ? 'laws' : 'results';
-      return _json({key: laws});
+      final String? type = request.url.queryParameters['type'];
+      final List<Map<String, dynamic>> hasil = type == null
+          ? laws
+          : laws.where((item) => item['type'] == type).toList();
+      return _json({'laws': hasil});
+    }
+
+    if (path == '/api/v1/search') {
+      if (failLaws) return http.Response('error', 500);
+      return _json({'results': laws});
     }
 
     if (path == '/rest/v1/bookmark_hukum') {

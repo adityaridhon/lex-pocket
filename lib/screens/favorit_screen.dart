@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../controllers/favorit_controller.dart';
 import '../models/favorit_model.dart';
+import '../widgets/banner_promo.dart';
 import '../widgets/card_favorit.dart';
 
 class FavoritScreen extends StatefulWidget {
@@ -221,38 +222,16 @@ class _FavoritScreenState extends State<FavoritScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
             children: [
-              // --- HEADER CONTAINER (SAMAKAN DENGAN PASAL & PROFIL) ---
+              // --- BANNER HEADER ---
               Container(
-                padding: const EdgeInsets.all(24),
                 margin: const EdgeInsets.only(
                   top: 50,
                   left: 20,
                   right: 20,
                   bottom: 24,
                 ),
-                decoration: const BoxDecoration(
-                  color: Color(0xFF006199),
-                  borderRadius: BorderRadius.all(Radius.circular(30)),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.only(right: 12),
-                      child: const Icon(
-                        Icons.favorite,
-                        color: Colors.white,
-                        size: 28,
-                      ),
-                    ),
-                    const Text(
-                      'Pasal Favorit',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+                child: const BannerPromo(
+                  judul: 'Pasal favoritmu ada di sini',
                 ),
               ),
 

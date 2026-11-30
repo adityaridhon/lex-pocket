@@ -123,11 +123,40 @@ void main() {
         ),
       );
 
+      await tester.ensureVisible(find.text('Keluar / Logout'));
       await tester.tap(find.text('Keluar / Logout'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Keluar Akun?'), findsOneWidget);
+
+      await tester.tap(find.text('Keluar'));
       await tester.pumpAndSettle();
 
       expect(find.text('HALAMAN LOGIN'), findsOneWidget);
       expect(AuthSession.isLoggedIn, isFalse);
+    });
+
+    testWidgets('positif: tautan privasi membuka dialog konfirmasi',
+        (WidgetTester tester) async {
+      AuthSession.currentUserId = 'user-1';
+      AuthSession.currentUserProfile =
+          UserModel(id: 'user-1', nama: 'Adit', email: 'adit@example.com');
+
+      await tester.pumpWidget(
+        const MaterialApp(home: ProfileScreen()),
+      );
+
+      const String url = 'https://adityaridhon.github.io/lexpocket-privacy/';
+      await tester.scrollUntilVisible(find.text(url), 200);
+      await tester.tap(find.text(url));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Buka Kebijakan Privasi?'), findsOneWidget);
+
+      await tester.tap(find.text('Batal'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Buka Kebijakan Privasi?'), findsNothing);
     });
   });
 
@@ -137,11 +166,42 @@ void main() {
 
       await denganBackend(backend, () async {
         await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
-        await tester.tap(find.text('Sign in'));
+        await tester.tap(find.text('Masuk'));
         await tester.pumpAndSettle();
       });
 
       expect(find.text('Email dan password wajib diisi'), findsOneWidget);
+      expect(backend.requestLog, isEmpty);
+    });
+
+    testWidgets('negatif: format email salah ditolak', (tester) async {
+      final backend = FakeBackend();
+
+      await denganBackend(backend, () async {
+        await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+        await tester.enterText(find.byType(TextField).at(0), 'bukan-email');
+        await tester.enterText(find.byType(TextField).at(1), 'rahasia123');
+        await tester.tap(find.text('Masuk'));
+        await tester.pumpAndSettle();
+      });
+
+      expect(find.text('Format email tidak valid'), findsOneWidget);
+      expect(backend.requestLog, isEmpty);
+    });
+
+    testWidgets('negatif: password kurang dari 6 karakter ditolak',
+        (tester) async {
+      final backend = FakeBackend();
+
+      await denganBackend(backend, () async {
+        await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+        await tester.enterText(find.byType(TextField).at(0), 'adit@example.com');
+        await tester.enterText(find.byType(TextField).at(1), 'salah');
+        await tester.tap(find.text('Masuk'));
+        await tester.pumpAndSettle();
+      });
+
+      expect(find.text('Password minimal 6 karakter'), findsOneWidget);
       expect(backend.requestLog, isEmpty);
     });
 
@@ -152,8 +212,8 @@ void main() {
       await denganBackend(backend, () async {
         await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
         await tester.enterText(find.byType(TextField).at(0), 'adit@example.com');
-        await tester.enterText(find.byType(TextField).at(1), 'salah');
-        await tester.tap(find.text('Sign in'));
+        await tester.enterText(find.byType(TextField).at(1), 'salah123');
+        await tester.tap(find.text('Masuk'));
         await tester.pumpAndSettle();
       });
 
@@ -179,7 +239,7 @@ void main() {
 
         await tester.enterText(find.byType(TextField).at(0), 'adit@example.com');
         await tester.enterText(find.byType(TextField).at(1), 'rahasia123');
-        await tester.tap(find.text('Sign in'));
+        await tester.tap(find.text('Masuk'));
         await tester.pumpAndSettle();
       });
 
@@ -216,11 +276,46 @@ void main() {
 
       await denganBackend(backend, () async {
         await bukaRegister(tester);
-        await tester.tap(find.text('Sign up'));
+        await tester.tap(find.text('Daftar'));
         await tester.pumpAndSettle();
       });
 
       expect(find.text('Semua field wajib diisi'), findsOneWidget);
+      expect(backend.requestLog, isEmpty);
+    });
+
+    testWidgets('negatif: format email salah ditolak', (tester) async {
+      final backend = FakeBackend();
+
+      await denganBackend(backend, () async {
+        await bukaRegister(tester);
+        await tester.enterText(find.byType(TextField).at(0), 'Adit');
+        await tester.enterText(find.byType(TextField).at(1), 'bukan-email');
+        await tester.enterText(find.byType(TextField).at(2), 'rahasia123');
+        await tester.enterText(find.byType(TextField).at(3), 'rahasia123');
+        await tester.tap(find.text('Daftar'));
+        await tester.pumpAndSettle();
+      });
+
+      expect(find.text('Format email tidak valid'), findsOneWidget);
+      expect(backend.requestLog, isEmpty);
+    });
+
+    testWidgets('negatif: password kurang dari 6 karakter ditolak',
+        (tester) async {
+      final backend = FakeBackend();
+
+      await denganBackend(backend, () async {
+        await bukaRegister(tester);
+        await tester.enterText(find.byType(TextField).at(0), 'Adit');
+        await tester.enterText(find.byType(TextField).at(1), 'adit@example.com');
+        await tester.enterText(find.byType(TextField).at(2), 'salah');
+        await tester.enterText(find.byType(TextField).at(3), 'salah');
+        await tester.tap(find.text('Daftar'));
+        await tester.pumpAndSettle();
+      });
+
+      expect(find.text('Password minimal 6 karakter'), findsOneWidget);
       expect(backend.requestLog, isEmpty);
     });
 
@@ -233,7 +328,7 @@ void main() {
         await tester.enterText(find.byType(TextField).at(1), 'adit@example.com');
         await tester.enterText(find.byType(TextField).at(2), 'rahasia123');
         await tester.enterText(find.byType(TextField).at(3), 'beda123');
-        await tester.tap(find.text('Sign up'));
+        await tester.tap(find.text('Daftar'));
         await tester.pumpAndSettle();
       });
 
@@ -251,7 +346,7 @@ void main() {
         await tester.enterText(find.byType(TextField).at(1), 'adit@example.com');
         await tester.enterText(find.byType(TextField).at(2), 'rahasia123');
         await tester.enterText(find.byType(TextField).at(3), 'rahasia123');
-        await tester.tap(find.text('Sign up'));
+        await tester.tap(find.text('Daftar'));
         await tester.pumpAndSettle();
       });
 
@@ -269,7 +364,7 @@ void main() {
         await tester.enterText(find.byType(TextField).at(1), 'adit@example.com');
         await tester.enterText(find.byType(TextField).at(2), 'rahasia123');
         await tester.enterText(find.byType(TextField).at(3), 'rahasia123');
-        await tester.tap(find.text('Sign up'));
+        await tester.tap(find.text('Daftar'));
         await tester.pumpAndSettle();
       });
 

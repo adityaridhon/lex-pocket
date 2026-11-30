@@ -33,14 +33,48 @@ void main() {
 
       final List<PasalModel> hasil = await denganBackend(
         backend,
-        () async =>
-            (await PasalController().fetchLaws()) as List<PasalModel>,
+        () => PasalController().fetchLaws(),
       );
 
       expect(hasil.length, 2);
       expect(hasil.first.type, 'UU');
       expect(hasil.first.title, contains('Ketenagakerjaan'));
       expect(hasil.last.type, 'PP');
+    });
+
+    test('positif: fetchLawsSemua menggabungkan jenis tanpa perbup',
+        () async {
+      final backend = FakeBackend(
+        laws: [
+          contohPasal(),
+          contohPasal(
+            type: 'pp',
+            number: '35',
+            year: '2021',
+            title: 'Peraturan Pemerintah tentang Pengelolaan Sampah',
+            frbrUri: '/akn/id/act/pp/2021/35',
+          ),
+          contohPasal(
+            type: 'perbup',
+            number: '7',
+            year: '2026',
+            title: 'Peraturan Bupati tentang Sesuatu',
+            frbrUri: '/akn/id/act/perbup/2026/7',
+          ),
+        ],
+      );
+
+      final List<PasalModel> hasil = await denganBackend(
+        backend,
+        () => PasalController().fetchLawsSemua(
+          jenis: const ['uu', 'pp'],
+          limit: 15,
+        ),
+      );
+
+      expect(hasil.length, 2);
+      expect(hasil.map((pasal) => pasal.type), containsAll(['UU', 'PP']));
+      expect(hasil.map((pasal) => pasal.type), isNot(contains('PERBUP')));
     });
 
     test('negatif: server error melempar exception', () async {

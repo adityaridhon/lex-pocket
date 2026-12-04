@@ -211,7 +211,7 @@ class _FavoritScreenState extends State<FavoritScreen> {
     double landscapeHori =
         MediaQuery.of(context).padding.left + MediaQuery.of(context).padding.right;
     double lebarLayar = MediaQuery.of(context).size.width - landscapeHori;
-    double x = 18.0;
+    double x = 20.0;
     double lebarTengah = lebarLayar - (2 * x);
 
     return Scaffold(
@@ -231,7 +231,7 @@ class _FavoritScreenState extends State<FavoritScreen> {
                   bottom: 24,
                 ),
                 child: const BannerPromo(
-                  judul: 'Pasal favoritmu ada di sini',
+                  judul: 'Pasal favoritmu',
                 ),
               ),
 

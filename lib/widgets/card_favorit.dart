@@ -39,7 +39,7 @@ class CardFavorit extends StatelessWidget {
     double poniHorizontal = MediaQuery.of(context).padding.left + MediaQuery.of(context).padding.right;
     double lebarLayar = MediaQuery.of(context).size.width - poniHorizontal;
 
-    double x = 24.0;
+    double x = 20.0;
     double y = 16.0;
     double xDalam = 14.0;
 
@@ -99,8 +99,8 @@ class CardFavorit extends StatelessWidget {
                         Container(
                           height: 26,
                           decoration: BoxDecoration(
-                            color: statusColor.withOpacity(0.1),
-                            border: Border.all(color: statusColor.withOpacity(0.5)),
+                            color: statusColor.withValues(alpha: 0.1),
+                            border: Border.all(color: statusColor.withValues(alpha: 0.5)),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Column(

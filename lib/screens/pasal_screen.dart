@@ -367,7 +367,7 @@ class _PasalScreenState extends State<PasalScreen> {
                 Container(
                   margin: const EdgeInsets.only(left: 20, right: 20, bottom: 18),
                   child: BannerPromo(
-                    judul: 'Pelajari hukum dari satu genggaman',
+                    judul: 'Hukum Dalam Genggaman',
                     labelTombol: 'Favoritmu',
                     onTap: widget.onBukaFavorit,
                   ),
